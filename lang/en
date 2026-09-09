@@ -98,7 +98,7 @@ feat_passwd=Setting up password protection for AWStats ..
 feat_dpasswd=Removing password protection for AWStats ..
 feat_setupalias=Configuring AWStats in $1 ..
 feat_deletealias=Removing configuration for AWStats in $1 ..
-feat_module=AWStats Reporting (for viewing reports)
+feat_module=AWStats Reporting
 
 links_link=AWStats Report
 links_view=AWStats Report
