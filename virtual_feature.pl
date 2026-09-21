@@ -249,9 +249,11 @@ elsif ($p && $p eq 'virtualmin-nginx') {
 	# from /awstats/awstats.pl to /cgi-bin/awstats.pl
 	&virtual_server::make_dir_as_domain_user($d, $outdir);
 	&virtual_server::load_plugin_libraries();
+	# Look up the server only after locking, since another domain's setup
+	# may have shifted this server's lines in the meantime
+	&virtualmin_nginx::lock_all_config_files();
 	my $server = &virtualmin_nginx::find_domain_server($d);
 	if ($server) {
-		&virtualmin_nginx::lock_all_config_files();
 		my @rewrites = &virtualmin_nginx::find("rewrite", $server);
 		my ($r) = grep { $_->{'words'}->[0] eq '/awstats/awstats.pl' }
 			       @rewrites;
@@ -265,8 +267,8 @@ elsif ($p && $p eq 'virtualmin-nginx') {
 			&virtual_server::register_post_action(
 				\&virtualmin_nginx::print_apply_nginx);
 			}
-		&virtualmin_nginx::unlock_all_config_files();
 		}
+	&virtualmin_nginx::unlock_all_config_files();
 	}
 &$virtual_server::second_print($virtual_server::text{'setup_done'});
 
@@ -598,9 +600,11 @@ if ($p && $p eq "web") {
 elsif ($p && $p eq 'virtualmin-nginx') {
 	# Remove nginx redirect for /awstats/awstats.pl
 	&virtual_server::load_plugin_libraries();
+	# Look up the server only after locking, so the rewrite is removed
+	# from the current config tree
+	&virtualmin_nginx::lock_all_config_files();
 	my $server = &virtualmin_nginx::find_domain_server($d);
 	if ($server) {
-		&virtualmin_nginx::lock_all_config_files();
 		my @rewrites = &virtualmin_nginx::find("rewrite", $server);
 		my ($r) = grep { $_->{'words'}->[0] eq '/awstats/awstats.pl' }
 			       @rewrites;
@@ -612,8 +616,8 @@ elsif ($p && $p eq 'virtualmin-nginx') {
                         &virtual_server::register_post_action(
                                 \&virtualmin_nginx::print_apply_nginx);
 			}
-		&virtualmin_nginx::unlock_all_config_files();
 		}
+	&virtualmin_nginx::unlock_all_config_files();
 	}
 &$virtual_server::second_print(
 	$virtual_server::text{'setup_done'});
