@@ -189,6 +189,10 @@ foreach my $ad (@aliasdoms) {
 &virtual_server::obtain_lock_cron($d);
 &foreign_require("cron", "cron-lib.pl");
 &save_run_user($d->{'dom'}, $d->{'user'});
+my $job = &find_cron_job($d->{'dom'});
+if ($job) {
+	&cron::delete_cron_job($job);
+	}
 if (!$config{'nocron'}) {
 	my $job = { 'user' => 'root',
 		    'command' => "$cron_cmd ".
