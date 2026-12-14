@@ -475,6 +475,7 @@ my $cgidir = &get_cgidir($d);
 my $wrapper = "$cgidir/awstats.pl";
 &lock_file($wrapper);
 no strict "subs"; # XXX Lexical?
+&virtual_server::disable_quotas($d);
 &virtual_server::open_tempfile_as_domain_user($d, WRAPPER, ">$wrapper");
 &print_tempfile(WRAPPER, "#!/bin/sh\n");
 &print_tempfile(WRAPPER, "exec $config{'awstats'}\n");
@@ -533,6 +534,7 @@ if (!-d "$htmldir/$dirs[0]") {
 	use warnings "once";
 	}
 
+&virtual_server::enable_quotas($d);
 return undef;
 }
 

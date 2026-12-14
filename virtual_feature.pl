@@ -314,6 +314,7 @@ if ($d->{'web'} && $pwd ne '0') {
 	# Create bogus .htaccess file in ~/awstats , for protected directories
 	# module to see
 	no strict "subs"; # XXX Lexical?
+	&virtual_server::disable_quotas($d);
 	&virtual_server::open_tempfile_as_domain_user($d, HTACCESS,
 		">$dir/.htaccess");
 	&print_tempfile(HTACCESS, "AuthName \"$d->{'dom'} statistics\"\n");
@@ -321,6 +322,7 @@ if ($d->{'web'} && $pwd ne '0') {
 	&print_tempfile(HTACCESS, "AuthUserFile $passwd_file\n");
 	&print_tempfile(HTACCESS, "require valid-user\n");
 	&virtual_server::close_tempfile_as_domain_user($d, HTACCESS);
+	&virtual_server::enable_quotas($d);
 	use strict "subs";
 
 	# Add to list of protected dirs
