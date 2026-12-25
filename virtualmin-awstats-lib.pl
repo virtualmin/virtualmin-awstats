@@ -18,7 +18,7 @@ our $run_as_file = "$module_config_directory/runas";
 sub list_configs
 {
 my @rv;
-my $dir = &translate_filename($config{'config_dir'});
+my $dir = $config{'config_dir'};
 opendir(DIR, $dir);
 foreach my $f (readdir(DIR)) {
 	if ($f =~ /^awstats\.(\S+)\.conf$/ && !-l "$dir/$f") {
