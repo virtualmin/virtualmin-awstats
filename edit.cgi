@@ -116,11 +116,14 @@ if ($in{'new'}) {
 	print &ui_form_end([ [ "create", $text{'create'} ] ]);
 	}
 else {
-	print &ui_form_end([ [ "save", $text{'save'} ],
-			     [ "delete", $text{'delete'} ],
-			     [ "view", $text{'edit_view'} ],
-			     [ "config", $text{'edit_config'} ],
-			     [ "gen", $text{'edit_gen'} ] ]);
+	my @buttons = ( [ "save", $text{'save'} ],
+			[ "delete", $text{'delete'} ],
+			[ "config", $text{'edit_config'} ],
+			[ "gen", $text{'edit_gen'} ] );
+	my $view = &ui_link_icon("view.cgi?config=".&urlize($in{'dom'}, 1),
+				 $text{'edit_view'}, "eye", { 'target' => '_blank' });
+	print &ui_form_grouped_buttons([ \@buttons, [ $view ] ]);
+	print &ui_form_end();
 	}
 
 &ui_print_footer("", $text{'index_return'});
