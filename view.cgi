@@ -39,6 +39,9 @@ while (<AWSTATS>) {
 	last if /^\r?\n$/;
 	}
 while(<AWSTATS>) {
+	# Drop the StyleSheet link because reports only allow inline styles.
+	next if m{^<link rel="stylesheet" href="[^"]*"\s*/?>\s*$}i;
+
 	# Replace references to awstats.pl with links to this CGI
 	s/$prog/view.cgi/g;
 	if (!/view.cgi\?config=/) {
