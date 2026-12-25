@@ -20,14 +20,24 @@ my $conf = &get_config($in{'config'});
 my $prog = &find_value("WrapperScript", $conf);
 $prog ||= "awstats.pl";
 my $icons = &find_value("DirIcons", $conf);
+my %icon_data;
 
 $ENV{'SERVER_NAME'} = $in{'config'};
 $ENV{'GATEWAY_INTERFACE'} = "CGI";
 no strict "subs"; # XXX Lexical?
-# No script may run in the report, as it has the origin of Webmin. AWStats
-# adds its own header lines after this one.
-print "Content-Security-Policy: script-src 'none'; object-src 'none'; base-uri 'none'\n";
+# The report shares Webmin's origin. Block scripts and use embedded icons
+# so image requests cannot trigger actions in Webmin.
+print "Content-Security-Policy: default-src 'none'; base-uri 'none'; ".
+      "style-src 'unsafe-inline'; img-src data:; frame-src 'self'; ".
+      "form-action 'self'\n";
+print "Cache-Control: private, no-store\n";
 &open_execute_command(AWSTATS, $config{'awstats'}, 1, 1);
+# AWStats sends its own content type and may mark the report as public.
+while (<AWSTATS>) {
+	next if /^(Cache-Control|Expires|Last-Modified):/i;
+	print;
+	last if /^\r?\n$/;
+	}
 while(<AWSTATS>) {
 	# Replace references to awstats.pl with links to this CGI
 	s/$prog/view.cgi/g;
@@ -42,10 +52,28 @@ while(<AWSTATS>) {
                         }
 		}
 
-	# Replace references to icons with icon getter CGI
-	s/$icons(\/\S+\.(gif|png|jpg))/icon.cgi$1?config=$in{'config'}/ig;
+	# Replace references to icons with the images themselves
+	s/($icons(\/\S+\.(gif|png|jpg)))/&icon_data($2) || $1/ige;
 
 	print;
 	}
 close(AWSTATS);
 use strict "subs";
+
+# icon_data(path)
+# Returns an AWStats icon as a data: URL, or undef if there is no such icon
+sub icon_data
+{
+my ($path) = @_;
+if (!exists($icon_data{$path})) {
+	my $file = "$config{'icons'}$path";
+	my $data;
+	if ($path !~ /\.\./ && -f $file) {
+		$data = &encode_base64(&read_file_contents($file));
+		$data =~ s/\s//g;
+		$data = "data:".&guess_mime_type($path).";base64,".$data;
+		}
+	$icon_data{$path} = $data;
+	}
+return $icon_data{$path};
+}
